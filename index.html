@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopNow – Simple Shopping Site</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system}
+body{margin:0;background:#f4f6fb;color:#111}
+header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,#2874f0,#1a5fd0);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+header h2{margin:0;font-size:20px;flex:1}
+#search{width:100%;max-width:420px;padding:10px 12px;border-radius:10px;border:none;outline:none}
+.nav{display:flex;gap:8px}
+.btn{background:#2874f0;color:#fff;border:none;border-radius:12px;padding:10px 14px;font-weight:600}
+.btn.alt{background:#fff;color:#2874f0}
+.container{padding:14px;max-width:1100px;margin:auto}
+.categories{display:flex;gap:10px;overflow:auto;padding:6px 0}
+.cat{white-space:nowrap;background:#fff;border-radius:999px;padding:8px 14px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:12px}
+.card{background:#fff;border-radius:18px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.08);transition:.2s}
+.card:hover{transform:translateY(-3px)}
+.card img{width:100%;height:140px;object-fit:cover;border-radius:14px}
+.card b{display:block;margin:8px 0 2px}
+.card p{margin:0 0 8px;color:#2874f0;font-weight:700}
+section{background:#fff;border-radius:18px;padding:14px;margin-top:16px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+footer{margin-top:24px;padding:18px;background:#0f172a;color:#cbd5e1;border-radius:18px}
+footer h4{margin:0 0 6px;color:#fff}
+.hide{display:none}
+</style>
+</head>
+<body><header>
+  <h2>ShopNow</h2>
+  <div class="search"><input id="search" placeholder="Search products"></div>
+  <button class="btn alt" onclick="show('login')">Login</button>
+  <button class="btn alt" onclick="show('signup')">Signup</button>
+  <button class="btn alt" onclick="show('admin')">Admin</button>
+</header><section>
+<h3>Categories</h3>
+<select onchange="filterCat(this.value)">
+  <option>All</option>
+  <option>Electronics</option>
+  <option>Fashion</option>
+</select>
+</section><section class="grid" id="products"></section><section>
+<h3>🛒 Cart</h3>
+<div id="cart"></div>
+<p><b>Total:</b> ₹<span id="total">0</span></p>
+<button class="btn" onclick="checkout()">Checkout</button>
+</section><section>
+<h3>📦 Order History</h3>
+<div id="orders" class="card">No orders yet</div>
+</section><section id="admin" class="hide">
+<h3>🛠 Admin Panel (Demo)</h3>
+<p style="font-size:13px">Only for learning. Data saved in browser.</p>
+<input id="pname" placeholder="Product name">
+<input id="pprice" placeholder="Price" type="number">
+<select id="pcat">
+  <option>Electronics</option>
+  <option>Fashion</option>
+</select>
+<input id="pimg" placeholder="Image URL">
+<button class="btn" onclick="addProduct()">Add Product</button>
+<hr>
+<div id="adminProducts"></div>
+</section><section id="login" class="hide">
+<h3>Login</h3>
+<input placeholder="Email">
+<input placeholder="Password" type="password">
+<button class="btn" onclick="alert('Login successful (demo)')">Login</button>
+</section><section id="signup" class="hide">
+<h3>Signup</h3>
+<input placeholder="Name">
+<input placeholder="Email">
+<input placeholder="Password" type="password">
+<button class="btn" onclick="alert('Account created (demo)')">Signup</button>
+</section><section>
+<h3>💳 Payment</h3>
+<p style="font-size:13px">Demo payment (safe – no real money)</p>
+<button class="btn" onclick="payNow()">Pay Now</button>
+</section><section id="admin" class="hide">
+<h3>🛠️ Admin Panel</h3>
+<input id="aname" placeholder="Product name">
+<input id="aprice" type="number" placeholder="Price">
+<select id="acat"><option>Electronics</option><option>Fashion</option></select>
+<button class="btn" onclick="addProduct()">Add Product</button>
+</section><footer>
+  <h4>Terms & Conditions</h4>
+  <p>This is a demo shopping website created for learning purposes only.</p>  <h4>FAQ</h4>
+  <p><b>Q:</b> Is this a real store?<br>A: No, this is only a demo.</p>
+  <p><b>Q:</b> Will money be deducted?<br>A: No, payment is demo only.</p>  <p style="margin-top:10px">© 2026 ShopNow</p>
+</footer><script>
+let cart=[];
+let orders=[];
+const products=[
+ {name:'Smartphone',price:12000,cat:'Electronics',img:'https://picsum.photos/300?1'},
+ {name:'Headphones',price:2000,cat:'Electronics',img:'https://picsum.photos/300?2'},
+ {name:'Shoes',price:2500,cat:'Fashion',img:'https://picsum.photos/300?3'},
+ {name:'T-shirt',price:800,cat:'Fashion',img:'https://picsum.photos/300?4'}
+]
+
+const box=document.getElementById('products')
+const cartBox=document.getElementById('cart')
+const totalBox=document.getElementById('total')
+const ordersBox=document.getElementById('orders')
+
+function render(list=products){
+  box.innerHTML=''
+  list.forEach((p,i)=>{
+    box.innerHTML+=`<div class=card><img src=${p.img}><b>${p.name}</b><p>₹${p.price}</p><button class=btn onclick=addCart(${i})>Add to Cart</button></div>`
+  })
+}
+render()
+
+function addCart(i){cart.push(products[i]);drawCart()}
+function drawCart(){let t=0;cartBox.innerHTML='';cart.forEach(p=>{t+=p.price;cartBox.innerHTML+=`<p>${p.name} - ₹${p.price}</p>`});totalBox.innerText=t}
+
+function checkout(){
+  if(cart.length===0){alert('Cart is empty');return}
+  alert('Proceed to payment')
+}
+
+function payNow(){
+  if(cart.length===0){alert('Cart empty');return}
+  orders.push({items:[...cart],amount:totalBox.innerText})
+  cart=[];drawCart();renderOrders()
+  alert('Payment successful (demo) & Order placed')
+}
+
+function renderOrders(){
+  if(orders.length===0){ordersBox.innerText='No orders yet';return}
+  ordersBox.innerHTML=''
+  orders.forEach((o,i)=>{
+    ordersBox.innerHTML+=`<p>Order #${i+1} – ₹${o.amount} (${o.items.length} items)</p>`
+  })
+}
+
+function filterCat(c){render(c==='All'?products:products.filter(p=>p.cat===c))}
+function show(id){['login','signup','admin'].forEach(x=>document.getElementById(x).classList.add('hide'));document.getElementById(id).classList.remove('hide')}
+document.getElementById('search').oninput=e=>{const v=e.target.value.toLowerCase();render(products.filter(p=>p.name.toLowerCase().includes(v)))}
+
+function addProduct(){
+  products.push({name:aname.value,price:Number(aprice.value),cat:acat.value,img:'https://picsum.photos/300?'+Math.random()})
+  render();alert('Product added (admin demo)')
+}
+</script></body>
+</html>
